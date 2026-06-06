@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FMN</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #07090f;
+            --bg-gradient: linear-gradient(135deg, #07090f 0%, #100b25 50%, #1a0d2e 100%);
+            --gold-primary: #d4af37;
+            --gold-soft: #f1e5ac;
+            --glass-paper: rgba(255, 255, 255, 0.06);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --ease-fluid: cubic-bezier(0.34, 1.56, 0.64, 1);
+            --ease-bounce: cubic-bezier(0.68, -0.6, 0.32, 1.6);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background: var(--bg-dark);
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Particles / Dust Effect */
+        .dust {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(212, 175, 55, 0.12) 1px, transparent 1px),
+                radial-gradient(circle at 80% 70%, rgba(255, 255, 255, 0.08) 1.5px, transparent 1.5px),
+                radial-gradient(circle at 50% 50%, rgba(212, 175, 55, 0.08) 2px, transparent 2px);
+            background-size: 300px 300px;
+            animation: dustMove 30s linear infinite;
+            z-index: 0;
+        }
+
+        @keyframes dustMove {
+            from { background-position: 0 0; }
+            to { background-position: 300px 600px; }
+        }
+
+        /* Custom Toast Notification */
+        .toast {
+            position: fixed;
+            top: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(185, 28, 28, 0.95);
+            color: white;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            z-index: 10000;
+            transition: top 0.5s var(--ease-bounce);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        .toast.active { top: 30px; }
+
+        /* Container Page Base */
+        .container {
+            width: 90%;
+            max-width: 500px;
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(212, 175, 55, 0.12);
+            border-radius: 24px;
+            padding: 40px 30px;
+            text-align: center;
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6);
+            z-index: 10;
+            transition: max-width 0.5s ease;
+        }
+
+        /* Melebarkan kontainer khusus saat di halaman video */
+        .container.wide-mode {
+            max-width: 650px;
+            padding: 40px 25px;
+        }
+
+        .page { display: none; animation: fadeIn 0.8s var(--ease-fluid) forwards; }
+        .page.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Loading */
+        .loader-emoji {
+            font-size: 4.5rem;
+            animation: organicFloat 2s infinite ease-in-out;
+            display: inline-block;
+        }
+
+        @keyframes organicFloat {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-20px) scale(1.08); }
+        }
+
+        /* Premium Minimalist Buttons */
+        .btn-gold {
+            background: linear-gradient(135deg, #d4af37 0%, #aa8c2c 100%);
+            color: #07090f;
+            border: none;
+            padding: 15px 36px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            margin-top: 25px;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(212, 175, 55, 0.15);
+        }
+
+        .btn-gold:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(212, 175, 55, 0.35);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: var(--text-muted);
+            padding: 15px 36px;
+            border-radius: 12px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            margin-left: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-outline:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Minimalist Auth & Prompt Display */
+        .auth-icon {
+            font-size: 3rem;
+            color: var(--gold-primary);
+            margin-bottom: 20px;
+        }
+
+        .page-title {
+            font-size: 1.6rem;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+            margin-bottom: 8px;
+        }
+
+        .page-desc {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        input[type="password"] {
+            width: 100%;
+            padding: 16px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: 12px;
+            color: #fff;
+            text-align: center;
+            font-size: 1.05rem;
+            margin-top: 28px;
+            outline: none;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        input[type="password"]:focus {
+            border-color: var(--gold-primary);
+            box-shadow: 0 0 12px rgba(212, 175, 55, 0.2);
+        }
+
+        /* ================= ENVELOPE & THEMED PAPER ================= */
+        .stage {
+            height: 500px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .envelope {
+            width: 220px;
+            height: 140px;
+            background: #aa8c2c;
+            position: relative;
+            cursor: pointer;
+            border-radius: 0 0 15px 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            transition: opacity 0.5s ease;
+        }
+
+        .envelope::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 0; height: 0;
+            border-left: 110px solid #d4af37;
+            border-top: 70px solid transparent;
+            border-bottom: 70px solid #d4af37;
+            border-radius: 0 0 0 15px;
+            z-index: 3;
+        }
+
+        .envelope::after {
+            content: '';
+            position: absolute;
+            top: 0; right: 0; width: 0; height: 0;
+            border-right: 110px solid #d4af37;
+            border-top: 70px solid transparent;
+            border-bottom: 70px solid #d4af37;
+            border-radius: 0 0 15px 0;
+            z-index: 3;
+        }
+
+        .flap {
+            position: absolute;
+            top: 0; width: 0; height: 0;
+            border-left: 110px solid transparent;
+            border-right: 110px solid transparent;
+            border-top: 80px solid #8a6d1d;
+            transform-origin: top;
+            transition: transform 0.4s ease;
+            z-index: 4;
+        }
+
+        .envelope.open .flap { transform: rotateX(180deg); z-index: 1; }
+
+        /* Themed Paper */
+        .paper {
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 370px; /* Lebar kertas dinaikkan dari 290px ke 340px */
+            height: 460px; 
+            background: var(--glass-paper);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(212, 175, 55, 0.25);
+            border-radius: 14px;
+            padding: 28px 24px; /* Padding samping disesuaikan agar teks lebih leluasa */
+            transform: translate(-50%, -40%) scale(0.5);
+            opacity: 0;
+            transition: all 0.8s var(--ease-fluid);
+            z-index: 1;
+            pointer-events: none;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .paper.active-paper {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+            pointer-events: auto;
+            z-index: 10;
+        }
+
+        .paper-author {
+            display: flex;
+            align-items: center;
+            margin-bottom: 22px;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.15);
+            padding-bottom: 12px;
+        }
+
+        .author-img {
+            width: 42px; height: 42px;
+            border-radius: 50%;
+            border: 2px solid var(--gold-primary);
+            margin-right: 12px;
+            object-fit: cover;
+        }
+
+        .author-info h4 { font-size: 0.9rem; font-weight: 600; color: var(--gold-primary); }
+        .author-info p { font-size: 0.7rem; color: var(--text-muted); }
+
+        .paper-content {
+            font-size: 0.88rem;
+            font-weight: 400;
+            line-height: 1.6;
+            color: #f1f5f9;
+            text-align: left;
+            overflow-y: auto; /* Otomatis scroll jika teks super panjang */
+            flex: 1;
+            padding-right: 5px;
+        }
+
+        .typing::after {
+            content: '|';
+            animation: blink 0.8s infinite;
+            color: var(--gold-primary);
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        .footer-link {
+            display: block;
+            margin-top: 25px;
+            color: var(--gold-soft);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            opacity: 0;
+            transition: 0.5s;
+            cursor: pointer;
+        }
+        .footer-link.visible { opacity: 1; }
+        .footer-link:hover { color: #fff; }
+
+        /* ================= VIDEO PAGE CONTAINER ================= */
+        .video-wrapper {
+            width: 100%;
+            margin-top: 20px;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            background: #000;
+        }
+
+        video {
+            width: 100%;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dust"></div>
+
+    <div id="toast" class="toast">⚠️ Kata sandi salah!</div>
+
+    <audio id="music" loop>
+        <source src="https://mp3tourl.com/audio/1780718544344-42c6bfdf-c1ef-40b5-bf62-c630a7817bda.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="container" id="main-container">
+        
+        <div id="page-loader" class="page active">
+            <div class="loader-emoji" id="load-emoji">✨</div>
+            <p style="margin-top: 20px; letter-spacing: 2px; font-size: 0.85rem; font-weight: 500; color: var(--gold-primary);">TUNGGU SEBENTAR...</p>
+        </div>
+
+        <div id="page-auth" class="page">
+            <div class="auth-icon">🔒</div>
+            <h2 class="page-title">Hayoo kekunci</h2>
+            <p class="page-desc">Masukin sandinya woy.</p>
+            <input type="password" id="password" placeholder="Ketik sandi disini, jangan manja...">
+            <button class="btn-gold" onclick="checkPass()">Masuk</button>
+        </div>
+
+        <div id="page-music" class="page">
+            <div class="auth-icon" style="color: #fff;">🎵</div>
+            <h2 class="page-title">Musik</h2>
+            <p class="page-desc">Tinggal pilih mau pake musik apa engga, seterah.</p>
+            <div style="margin-top: 10px;">
+                <button class="btn-gold" onclick="initMusic(true)">Yee, Putar</button>
+                <button class="btn-outline" onclick="initMusic(false)">Lewati aja mas</button>
+            </div>
+        </div>
+
+        <div id="page-letter1" class="page">
+            <p style="color: var(--gold-primary); font-size: 0.8rem; letter-spacing: 2px; font-weight: 600;">Pesan Pertama Nih Cill</p>
+            <div class="stage">
+                <div class="envelope" id="env1" onclick="openEnv(1)">
+                    <div class="flap"></div>
+                </div>
+                <div class="paper" id="pap1">
+                    <div class="paper-author">
+                        <img src="https://cdn.discordapp.com/attachments/1511540464917024913/1512649504455655485/WhatsApp_Image_2026-06-05_at_20.47.45.jpeg?ex=6a24dc21&is=6a238aa1&hm=5919ac4a6b6c69903da0d9de5d21ee702115310a99d77509fbd176ac2eb6efe6" class="author-img">
+                        <div class="author-info">
+                            <h4>Fitri</h4>
+                            <p>Sang Osis</p>
+                        </div>
+                    </div>
+                    <div class="paper-content" id="text1"></div>
+                </div>
+            </div>
+            <a class="footer-link" id="link1" onclick="nextPage('page-letter2')">Lanjut klo mau ➔</a>
+        </div>
+
+        <div id="page-letter2" class="page">
+            <p style="color: var(--gold-primary); font-size: 0.8rem; letter-spacing: 2px; font-weight: 600;">Pesan kedua nih</p>
+            <div class="stage">
+                <div class="envelope" id="env2" onclick="openEnv(2)">
+                    <div class="flap"></div>
+                </div>
+                <div class="paper" id="pap2">
+                    <div class="paper-author">
+                        <img src="https://cdn.discordapp.com/attachments/1511540464917024913/1512649404182560891/WhatsApp_Image_2026-06-06_at_03.02.29.jpeg?ex=6a24dc09&is=6a238a89&hm=39c7712047fc1a0cf179f78678cc7c46fcf043eb9992bd40e8e7cd096849440a" class="author-img">
+                        <div class="author-info">
+                            <h4>Mega</h4>
+                            <p>Si Agit</p>
+                        </div>
+                    </div>
+                    <div class="paper-content" id="text2"></div>
+                </div>
+            </div>
+            <a class="footer-link" id="link2" onclick="nextPage('page-letter3')">Click, Jangan manja ➔</a>
+        </div>
+
+        <div id="page-letter3" class="page">
+            <p style="color: var(--gold-primary); font-size: 0.8rem; letter-spacing: 2px; font-weight: 600;">Pesan terakhir noh</p>
+            <div class="stage">
+                <div class="envelope" id="env3" onclick="openEnv(3)">
+                    <div class="flap"></div>
+                </div>
+                <div class="paper" id="pap3">
+                    <div class="paper-author">
+                        <img src="https://cdn.discordapp.com/attachments/1511540464917024913/1512654611696193650/IMG_20251020_135549_904.webp?ex=6a24e0e3&is=6a238f63&hm=2af6cdd8f11e98ba842d4ff883607a9f7369f97ddd570f7e184b559ee6f76a1b" class="author-img">
+                        <div class="author-info">
+                            <h4>Naufal</h4>
+                            <p>Ekhmm, Tau lah yaa </p>
+                        </div>
+                    </div>
+                    <div class="paper-content" id="text3"></div>
+                </div>
+            </div>
+            <button class="btn-gold footer-link" style="margin: 25px auto 0 auto; display:none;" id="btn-final" onclick="triggerVideoPage()">Spesial dari w ✨</button>
+        </div>
+
+        <div id="page-video" class="page">
+            <h2 class="page-title" style="color: var(--gold-primary);">Video</h2>
+            <p class="page-desc">Yang katanya mau di edit sampe sekarang gk ada. (click "Watch video on Youtube")</p>
+            
+            <div class="video-wrapper">
+                <iframe id="end-video"
+                        src="https://www.youtube.com/embed/Flbcj4pYCvk?si=3cV9Zk9_YCOmo3bH"
+                        frameborder="0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowfullscreen
+                        style="width: 100%; height: 315px; display: block;">
+                </iframe>
+            </div>
+
+            <button class="btn-gold" style="width: 100%; margin-top: 25px;" onclick="resetToLockPage()">Kunci Kembali 🔒</button>
+        </div>
+
+    </div>
+
+    <script>
+        const correctPass = "saya malu ketua";
+        const messages = {
+            1: "happy birthday my best friend🥳🥳🎂🎂 semoga panjang umur, sehat selalu, lancar rezekinya, dipermudah segala urusan, makin sayang sama kami bertiga, makin sayang sama keluarga, ciee tambah tua aja ni wkwkk, semoga segala impian kamu terwujud, semoga sekecil apapun harapan kamu bisa terwujud, semoga semakin besar semakin kuat jalanin cobaan yang, diberikan oleh tuhan, kami akan selalu ada d sini buat kamu, makasih ya udah mau jadi bestie kami selama ini ga nyangka masi sampe birthday kamu kita masih bestiean hehe, langgeng terus deh bestiean kita, ga egois satu sama lain, saling tukar cerita tetap jadi orang yang kami kenal ya, pokoknya doa terbaik deh buat kamu, i hope you are happy with my words, feel happy because of this massage, be happy all the time and don't ever forget me later, sekali lagi selamat brojol day 🎂🎂🤍🤍🫂🫂🥳🥳🥳.sediiii banget SMP iniiii  gabisaaaa barenggg u semogaaa di SMK kitaa dipertemukan lagiii iyaaaa, ubah sikap looo yangggg masiii bocah ituuu udaaa gedee jangan bandel.",
+            2: "HAIIIII SAYANGKUU BESTIEEKUUUUU TEMANNNN KANDUNG KUUUU, ceilahhhhh ultahhhh, piibedayyyy cintaaakuuuuu, maaafffff yaaaa kitaaa telatt ngucapinnnyaaa karenaa emang ini niattt kitaaaa biarrr lu ngiraaa kitaaaa gaa excited samaaa ultahhhh luuu padahalll inii bagian dari rencana gua, muklis, priti AWOQQ, okee doaa guaa sehatt teruss yaaa, panjang umurrrr, lancarrr rejekiii nyaaa kayaa sungai yang derasss, semogaa diumur lu yangggg keee 15 iniii bisa jadii pribadi yang lebih baikk lagiiii, lebihhh ngertiii/peka sama perasaan dii sekitar, jangannnn oonnn lagii yaaa nyeetttkuu, semogaaa pertemanannn kitaaa bukann cumaa dii duniaaa, tapii bisaa dunia akhiratt, Till jannahh aamin YaAllah🤍🤲🏻, guaa ga nyangka bisaa berteman samaa lu, pitri, yang ketemu gaa sengaja ehh jadiii temenn kandunggg bertigaa, semogaaa diumurr lu yangg keee 15 iniiii banyakkk wishlist luu yangg tercapai, tergapai sesuaii kemauann luu, guaa dukung semuaaa jalann lu asalll ituu positif, tetapp jadii orangg yang gua kenall ya nda? tetap jdi orngbaik.",
+            3: "Ngucapin lagi dong 🥹🥹🥹, Selamat ulang tahun cill yang ke 15 🥳, binggung udah gede apa masih kecil 👶, tapi umurnya udh besar 🤔, pokoknya selamat ulang tahun dah, owh yaa maaf selama ini udh suudzon sama kamu, udh kurang percaya sama kamu, maafin aku yahh 🙏, owh yaa, ehh ini, anuu, pokoknya liat video dah abis ini, karena gk banyak jadi edit nya kayak gitu, terbatas bahannya :), tapi gk papa yang penting mah gk ilang 😌, maafin yahh atas kesalahan w selama ini 🥺🙏"
+        };
+
+        // Loader Cycle
+        const emojis = ['✨', '💌', '💖', '🌟'];
+        let emIdx = 0;
+        setInterval(() => {
+            document.getElementById('load-emoji').innerText = emojis[emIdx];
+            emIdx = (emIdx + 1) % emojis.length;
+        }, 300);
+
+        setTimeout(() => nextPage('page-auth'), 3000);
+
+        function nextPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function checkPass() {
+            const val = document.getElementById('password').value;
+            if(val.toLowerCase() === correctPass) {
+                nextPage('page-music');
+            } else {
+                const t = document.getElementById('toast');
+                t.classList.add('active');
+                setTimeout(() => t.classList.remove('active'), 3000);
+            }
+        }
+
+        function initMusic(play) {
+            if(play) document.getElementById('music').play().catch(e => console.log("Audio play blocked"));
+            nextPage('page-letter1');
+        }
+
+        function openEnv(idx) {
+            const env = document.getElementById(`env${idx}`);
+            const pap = document.getElementById(`pap${idx}`);
+            if(env.classList.contains('open')) return;
+
+            env.classList.add('open');
+            
+            setTimeout(() => {
+                env.style.opacity = '0';
+                setTimeout(() => {
+                    env.style.display = 'none';
+                    pap.classList.add('active-paper');
+                    setTimeout(() => {
+                        startType(`text${idx}`, messages[idx], () => {
+                            if(idx === 3) {
+                                const btn = document.getElementById('btn-final');
+                                btn.style.display = 'block';
+                                setTimeout(() => btn.classList.add('visible'), 50);
+                            } else {
+                                document.getElementById(`link${idx}`).classList.add('visible');
+                            }
+                        });
+                    }, 500);
+                }, 500);
+            }, 600);
+        }
+
+        function startType(id, text, cb) {
+            const el = document.getElementById(id);
+            el.classList.add('typing');
+            let i = 0;
+            function type() {
+                if(i < text.length) {
+                    el.innerHTML += text.charAt(i);
+                    i++;
+                    setTimeout(type, 40);
+                } else {
+                    el.classList.remove('typing');
+                    if(cb) cb();
+                }
+            }
+            type();
+        }
+
+        // Fungsi Membuka Halaman Video
+        function triggerVideoPage() {
+            document.getElementById('main-container').classList.add('wide-mode');
+            nextPage('page-video');
+            
+            // Otomatis putar video YouTube via PostMessage API
+            const iframe = document.getElementById('end-video');
+            iframe.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}', '*');
+        }
+
+        // Fungsi Reset Kembali ke Halaman Password Awal
+        function resetToLockPage() {
+            // Matikan dan reset musik latar
+            const musicObj = document.getElementById('music');
+            musicObj.pause();
+            musicObj.currentTime = 0;
+
+            // Hentikan video YouTube secara paksa saat dikunci kembali
+            const iframe = document.getElementById('end-video');
+            iframe.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*');
+
+            // Bersihkan input sandi
+            document.getElementById('password').value = "";
+
+            // Reset ukuran container kembali ke mode normal
+            document.getElementById('main-container').classList.remove('wide-mode');
+
+            // Reset status amplop dan kertas
+            for (let idx = 1; idx <= 3; idx++) {
+                const env = document.getElementById(`env${idx}`);
+                const pap = document.getElementById(`pap${idx}`);
+                const txt = document.getElementById(`text${idx}`);
+                
+                env.classList.remove('open');
+                env.style.opacity = '1';
+                env.style.display = 'block';
+
+                pap.classList.remove('active-paper');
+                txt.innerHTML = "";
+
+                if (idx === 3) {
+                    const btnFinal = document.getElementById('btn-final');
+                    btnFinal.style.display = 'none';
+                    btnFinal.classList.remove('visible');
+                } else {
+                    document.getElementById(`link${idx}`).classList.remove('visible');
+                }
+            }
+
+            nextPage('page-auth');
+        }
+    </script>
+</body>
+</html>
